@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DentaTurnos — Sistema de Turnos para Consultorio Dental</title>
+<meta name="description" content="Sistema de turnos para consultorios dentales: gestión de pacientes, servicios y sala de espera digital.">
+
+<!-- Hoja de estilos externa -->
+<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- ============================== HEADER + LOGO ============================== -->
+<header class="site-header">
+  <div class="logo">
+    <!-- Logo en SVG -->
+    <svg class="logo-mark" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo DentaTurnos">
+      <rect width="48" height="48" rx="10" fill="#00A896"/>
+      <path d="M24 12c-3.2 0-5.6 1.6-7 1.6-1.6 0-3-1.1-4.6-1.1-2.6 0-4.4 2.4-4.4 5.8 0 5.4 3.6 14.7 6.6 14.7 1.6 0 2.2-1.1 3.4-1.1 1.2 0 1.7 1.1 3.3 1.1 1.6 0 2.2-1.1 3.4-1.1 1.2 0 1.8 1.1 3.4 1.1 3 0 6.6-9.3 6.6-14.7 0-3.4-1.8-5.8-4.4-5.8-1.6 0-3 1.1-4.6 1.1-.5 0-1.1-.2-1.7-.5z" fill="#fff"/>
+      <circle cx="24" cy="16.5" r="1.8" fill="#00A896"/>
+    </svg>
+    <div class="logo-text-wrap">
+      <span class="logo-text">DentaTurnos</span>
+      <span class="logo-sub">Sistema de turnos</span>
+    </div>
+  </div>
+  <div class="header-right">
+    <div>
+      <div class="clock" id="clock" aria-live="polite">--:--:--</div>
+      <div class="date-label" id="dateLabel">--</div>
+    </div>
+  </div>
+</header>
+
+<!-- ============================== BOTONERA DE NAVEGACIÓN ============================== -->
+<nav class="main-nav" aria-label="Navegación principal">
+  <ul class="nav-buttons">
+    <li><button type="button" class="nav-btn is-active" onclick="scrollToSection('inicio', this)">🏠 Inicio</button></li>
+    <li><button type="button" class="nav-btn" onclick="scrollToSection('nuevo-turno', this)">➕ Nuevo turno</button></li>
+    <li><button type="button" class="nav-btn" onclick="scrollToSection('servicios', this)">🩺 Servicios</button></li>
+    <li><button type="button" class="nav-btn" onclick="scrollToSection('sala-espera', this)">🪑 Sala de espera</button></li>
+    <li><button type="button" class="nav-btn" onclick="scrollToSection('cola-pacientes', this)">📋 Pacientes</button></li>
+  </ul>
+</nav>
+
+<!-- ============================== HERO / IMÁGENES ============================== -->
+<section id="inicio" class="hero" aria-label="Presentación">
+  <div class="hero-text">
+    <h1>Consultorio organizado, pacientes tranquilos.</h1>
+    <p>Registrá pacientes con sus datos personales, asigná turnos por tipo de servicio y mostrá la sala de espera en una pantalla clara, igual que en un consultorio real.</p>
+  </div>
+  <div class="hero-gallery">
+    <img class="img-tall" src="https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=500&q=80" alt="Consultorio dental moderno y luminoso">
+    <img src="https://images.unsplash.com/photo-1606811841689-23dfddce3e95?w=500&q=80" alt="Dentista atendiendo a un paciente">
+    <img src="https://images.unsplash.com/photo-1629909613654-28e377c37b09?w=500&q=80" alt="Sala de espera de un consultorio">
+  </div>
+</section>
+
+<!-- ============================== MAIN ============================== -->
+<main class="app-main">
+
+  <!-- ── ASIDE IZQUIERDO: formularios y controles ── -->
+  <aside class="panel" aria-label="Gestión de turnos">
+
+    <!-- Registrar turno -->
+    <section id="nuevo-turno" class="card">
+      <div class="card-header">
+        <h2 class="card-title">➕ Nuevo turno</h2>
+      </div>
+      <form class="card-body" onsubmit="event.preventDefault(); addPatient();">
+
+        <fieldset>
+          <legend>Datos personales del paciente</legend>
+
+          <div class="form-row">
+            <label for="patientName">Nombre y apellido</label>
+            <input type="text" id="patientName" placeholder="Ej: María González" autocomplete="off" required>
+          </div>
+
+          <div class="form-row-grid">
+            <div>
+              <label for="patientDni">DNI</label>
+              <input type="text" id="patientDni" placeholder="Ej: 30123456" autocomplete="off" required>
+            </div>
+            <div>
+              <label for="patientPhone">Teléfono</label>
+              <input type="text" id="patientPhone" placeholder="Ej: 381 555-1234" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label for="patientEmail">Email <span class="opt">(opcional)</span></label>
+            <input type="text" id="patientEmail" placeholder="Ej: maria@email.com" autocomplete="off">
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Detalle del turno</legend>
+
+          <div class="form-row">
+            <label for="serviceSelect">Tipo de servicio</label>
+            <select id="serviceSelect" required>
+              <option value="">— Seleccionar servicio —</option>
+            </select>
+          </div>
+
+          <div class="form-row" id="otherServiceRow" style="display:none;">
+            <label for="otherServiceDetail">Detalle del servicio</label>
+            <input type="text" id="otherServiceDetail" placeholder="Ej: Consulta de urgencia">
+          </div>
+
+          <div class="form-row">
+            <label for="patientNotes">Notas <span class="opt">(opcional)</span></label>
+            <input type="text" id="patientNotes" placeholder="Alergias, observaciones, etc.">
+          </div>
+        </fieldset>
+
+        <button type="submit" class="btn btn-primary">
+          <span aria-hidden="true">🎫</span> Agregar a la cola
+        </button>
+      </form>
+    </section>
+
+    <!-- Servicios -->
+    <section id="servicios" class="card">
+      <div class="card-header">
+        <h2 class="card-title">🩺 Servicios</h2>
+        <button type="button" class="btn btn-outline btn-sm" onclick="toggleAddService()">+ Agregar</button>
+      </div>
+      <div id="addServiceForm">
+        <input type="text" id="newServiceName" placeholder="Nombre del servicio" style="flex:1; min-width:140px;">
+        <button type="button" class="btn btn-success btn-sm" onclick="addService()">Guardar</button>
+      </div>
+      <div class="service-tags" id="serviceList"></div>
+    </section>
+
+    <!-- Controles -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">⚙️ Control de atención</h2>
+      </div>
+      <div class="card-body control-buttons">
+        <button type="button" class="btn btn-primary" onclick="callNext()">📢 Llamar siguiente</button>
+        <button type="button" class="btn btn-outline" onclick="markDone()">✅ Atendido</button>
+      </div>
+    </section>
+
+  </aside>
+
+  <!-- ── PANTALLA / TABLERO ── -->
+  <section class="display-board" aria-label="Pantalla de sala de espera">
+
+    <div id="sala-espera" class="board-main">
+      <div class="board-header">
+        <span class="board-brand">
+          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="10" fill="#00C9B1"/><path d="M24 12c-3.2 0-5.6 1.6-7 1.6-1.6 0-3-1.1-4.6-1.1-2.6 0-4.4 2.4-4.4 5.8 0 5.4 3.6 14.7 6.6 14.7 1.6 0 2.2-1.1 3.4-1.1 1.2 0 1.7 1.1 3.3 1.1 1.6 0 2.2-1.1 3.4-1.1 1.2 0 1.8 1.1 3.4 1.1 3 0 6.6-9.3 6.6-14.7 0-3.4-1.8-5.8-4.4-5.8-1.6 0-3 1.1-4.6 1.1-.5 0-1.1-.2-1.7-.5z" fill="#1B3A5C"/></svg>
+          DentaTurnos — Sala de espera
+        </span>
+        <span class="board-date" id="boardDate">--</span>
+      </div>
+      <div class="board-content">
+        <div class="board-label" id="boardLabel">Turno en atención</div>
+        <div class="turn-number" id="turnNumber" style="opacity:.3">—</div>
+        <div class="board-name" id="boardName"></div>
+        <div class="board-service" id="boardService"></div>
+        <p class="board-idle" id="boardIdle">Sin turno activo</p>
+      </div>
+    </div>
+
+    <ul class="next-row" id="nextRow" aria-label="Próximos turnos">
+      <li class="next-card"><div class="next-card-label">A continuación</div><div class="next-card-num" id="next1num">—</div><div id="next1name" class="next-card-empty">Sin turno</div><div id="next1svc" class="next-card-svc"></div></li>
+      <li class="next-card"><div class="next-card-label">Después</div><div class="next-card-num" id="next2num">—</div><div id="next2name" class="next-card-empty">Sin turno</div><div id="next2svc" class="next-card-svc"></div></li>
+      <li class="next-card"><div class="next-card-label">En espera</div><div class="next-card-num" id="next3num">—</div><div id="next3name" class="next-card-empty">Sin turno</div><div id="next3svc" class="next-card-svc"></div></li>
+    </ul>
+
+    <div class="stats-row" aria-label="Estadísticas del día">
+      <div class="stat-card"><div class="stat-label">En espera</div><div class="stat-val teal" id="statWaiting">0</div></div>
+      <div class="stat-card"><div class="stat-label">Atendidos hoy</div><div class="stat-val green" id="statDone">0</div></div>
+      <div class="stat-card"><div class="stat-label">Total emitidos</div><div class="stat-val" id="statTotal">0</div></div>
+    </div>
+
+    <!-- Cola detallada -->
+    <section id="cola-pacientes" class="card" style="flex:1;">
+      <div class="card-header">
+        <h2 class="card-title">📋 Cola de pacientes</h2>
+        <button type="button" class="btn btn-danger btn-sm" onclick="clearAll()" style="font-size:11px; padding:5px 10px;">Limpiar todo</button>
+      </div>
+      <ul id="queueList" class="queue-list">
+        <li class="empty-state">
+          <div class="empty-icon">🪑</div>
+          <p>La sala de espera está vacía</p>
+        </li>
+      </ul>
+    </section>
+
+  </section>
+</main>
+
+<!-- ============================== MODAL: FICHA DE PACIENTE ============================== -->
+<div class="modal-overlay" id="patientModal" role="dialog" aria-modal="true" aria-labelledby="modalName">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="modalName">Nombre del paciente</h3>
+      <button type="button" class="modal-close" onclick="closePatientCard()" aria-label="Cerrar ficha">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-row"><span class="k">Turno</span><span class="v" id="modalTurn">—</span></div>
+      <div class="modal-row"><span class="k">DNI</span><span class="v" id="modalDni">—</span></div>
+      <div class="modal-row"><span class="k">Teléfono</span><span class="v" id="modalPhone">—</span></div>
+      <div class="modal-row"><span class="k">Email</span><span class="v" id="modalEmail">—</span></div>
+      <div class="modal-row"><span class="k">Servicio</span><span class="v" id="modalSvc">—</span></div>
+      <div id="modalNotesWrap" style="display:none;">
+        <label style="margin-bottom:6px;">Notas</label>
+        <p class="modal-notes" id="modalNotes"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Notificación tipo toast -->
+<div id="toast" role="status" aria-live="polite">✅ Acción realizada</div>
+
+<!-- ============================== FOOTER ============================== -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand">
+        <svg width="28" height="28" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="10" fill="#00A896"/><path d="M24 12c-3.2 0-5.6 1.6-7 1.6-1.6 0-3-1.1-4.6-1.1-2.6 0-4.4 2.4-4.4 5.8 0 5.4 3.6 14.7 6.6 14.7 1.6 0 2.2-1.1 3.4-1.1 1.2 0 1.7 1.1 3.3 1.1 1.6 0 2.2-1.1 3.4-1.1 1.2 0 1.8 1.1 3.4 1.1 3 0 6.6-9.3 6.6-14.7 0-3.4-1.8-5.8-4.4-5.8-1.6 0-3 1.1-4.6 1.1-.5 0-1.1-.2-1.7-.5z" fill="#fff"/></svg>
+        <span>DentaTurnos</span>
+      </div>
+      <p>Sistema de turnos pensado para consultorios dentales: ordená a tus pacientes, sus datos de contacto y el servicio que vienen a realizarse, todo desde una sola pantalla.</p>
+    </div>
+    <nav class="footer-col" aria-label="Accesos del footer">
+      <h4>Secciones</h4>
+      <ul>
+        <li><a href="#nuevo-turno">Nuevo turno</a></li>
+        <li><a href="#servicios">Servicios</a></li>
+        <li><a href="#sala-espera">Sala de espera</a></li>
+        <li><a href="#cola-pacientes">Cola de pacientes</a></li>
+      </ul>
+    </nav>
+    <div class="footer-col">
+      <h4>Contacto del consultorio</h4>
+      <ul>
+        <li>📍 San Miguel de Tucumán</li>
+        <li>📞 0381 555-0000</li>
+        <li>✉️ contacto@dentaturnos.com</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    © 2026 DentaTurnos. Proyecto educativo de gestión de turnos.
+  </div>
+</footer>
+
+<!-- Script externo -->
+<script src="script.js"></script>
+</body>
+</html>
